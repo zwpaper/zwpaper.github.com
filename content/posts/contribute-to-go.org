@@ -1,0 +1,80 @@
+#+HUGO_BASE_DIR: ../
+#+TITLE: 给 Golang 贡献代码
+#+DATE: 2021-02-21
+#+author: zwPapEr
+#+AUTO_SET_LASTMOD: t
+#+TAGS[]: Go
+#+CATEGORIES[]: Tech
+#+DRAFT: true
+
+
+虽然 Golang 的源码在 Github 也可以找到，
+但是 Go 社区实际使用部署在 https://go.googlesource.com/ 的 Gerrit 管理 Golang 代码的，
+加上贡献代码之前需要签 CLA 之类的流程，向 Golang 贡献代码之前，还是有些准备工作的
+
+<!--more-->
+
+** 代码在哪里
+
+   看 Golang 的源码可以发现相关的源码都是通过 =golang.org/x/...= 的路径引入的，
+   直接访问这个路径，会直接跳转到 https://pkg.go.dev/ ，实际上 Golang 的源码都是放在 https://go.googlesource.com/
+   并同步到 https://github.com/golang ，所以，举个例子，如果我要找 Go Mod 的代码，就是在
+   https://go.googlesource.com/mod 并被同步到 https://github.com/golang/mod 。
+
+** 贡献什么
+
+   和所有开源项目一样，想找到贡献什么代码不外乎两个点：
+
+   + 在[[https://github.com/golang/go/issues][现有 Issue]] 里找一个希望帮忙解决的
+   + 使用过程中发现有问题，并且目前没有对应的 Issue
+
+   除了小部分例外，大部分 =golang.org/x/...= 项目的 Issue 都统一放在 [[https://github.com/golang/go/issues][Go Issues]] 这里。
+
+** 流程
+
+   详细说明：https://golang.google.cn/doc/contribute
+
+   Golang 社区准备了一个自动化工具，用于初始化贡献代码的流程，可以考虑直接用自动化工具完成：
+
+   #+begin_src shell
+     go get -u golang.org/x/tools/cmd/go-contrib-init
+     cd /code/to/edit
+     go-contrib-init
+   #+end_src
+
+   当然，手动流程也不麻烦：
+
+   1. 准备一个 Google 帐号
+   2. 在[[https://cla.developers.google.com/clas][页面]]上签 CLA，主要就是名字和 Github 帐号（可选）
+   3. 点击 https://go.googlesource.com 页面右上角的 =Generate Password= 生成一段脚本，用于本地配置 =gitcookies=
+   4. 用 Google 帐号登录 [[https://go-review.googlesource.com/login/][Gerrit]] （Golang 源码管理站点）
+   5. 运行 =go get -u golang.org/x/review/git-codereview= 安装 =git-codereview=
+
+** 修改代码
+
+   需要注意的是：
+   - 使用 =git codereview change= 替换常用的 =git commit= 新建 Commit。
+   - 使用 =git codereview mail= 推送代码到 Gerrit 进行 review。
+
+*** 编译
+
+    Golang 自身的源码：
+
+#+begin_src shell
+  git clone https://go.googlesource.com/go
+  cd go/src
+  ./all.bash                                # compile and test
+#+end_src
+
+    另外 =all.bash= 会跑所有的 Test Cases，这在开发过程中也不需要每次都运行的，
+    所以，
+    - 可以使用 =make.bash= 构建而不跑 Test Cases
+    - 可以使用 =run.bash= 跑 Test Cases 而不构建
+
+    各个库的源码，
+
+#+begin_src shell
+  git clone https://go.googlesource.com/mod
+  cd mod
+  go test ./...                             # compile and test
+#+end_src

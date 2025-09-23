@@ -1,0 +1,115 @@
+baseURL = "https://page.codespaper.com/"
+languageCode = "zh-cn"
+title = "kWeizh"
+theme = "PaperMod" # https://github.com/adityatelange/hugo-PaperMod
+
+[pagination]
+  pagerSize = 12
+enableEmoji = true
+enableRobotsTXT = true
+googleAnalytics = "UA-135939181-1"
+disqusShortname = "codespaper"
+
+[sitemap]
+  changefreq = "monthly"
+  filename = "sitemap.xml"
+  priority = 0.5
+
+
+
+[Permalinks]
+ posts = "/:year/:contentbasename/"
+
+[taxonomies]
+   tag = "tags"
+   category = "categories"
+
+[menu]
+  [[menu.main]]
+    name = "Blog"
+    url = "/posts/"
+    weight = 1
+
+  [[menu.main]]
+    name = "Categories"
+    url = "/categories/"
+    weight = 2
+
+  [[menu.main]]
+    name = "Tags"
+    url = "/tags/"
+    weight = 3
+
+[params]
+    env = "production" # to enable google analytics, opengraph, twitter-cards and schema.
+    title = "kWeiZh"
+    since = 2012
+    author = "kWeiZh"
+    avatar = "/images/me/ironman.png"
+    keywords = [ "Blog", "Portfolio"]
+    subtitle = "Stay Hungry. Stay Foolish."
+    description = "" # site description
+    cdn_url = ""
+    home_mode = "post" # post or other
+
+    google_verification = ""
+
+    socialShare = true
+
+    license= 'Released under <a rel="license external nofollow noopener noreffer" href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC BY-NC 4.0</a>'
+
+[params.homeInfoParams]
+    Title = "Hi there \U0001F44B"
+    Content = "I am kWeiZh, working on Creating an autonomous AI Coding Asistant"
+    imageUrl = "/images/me/ironman.png"
+    imageWidth = 120
+    imageHeight = 120
+    imageTitle = "kweizh"
+
+[[params.socialIcons]]
+    name = "GitHub"
+    url = "https://github.com/zwpaper"
+[[params.socialIcons]]
+    name = "Stackoverflow"
+    url = "https://stackoverflow.com/users/4242336"
+[[params.socialIcons]]
+    name = "Twitter"
+    url = "https://twitter.com/kweizh"
+[[params.socialIcons]]
+    name = "Instagram"
+    url = "https://instagram.com/zw.paper"
+[[params.socialIcons]]
+    name = "Weibo"
+    url = "https://weibo.com/zwpaper"
+[[params.socialIcons]]
+    name = "Email"
+    url = "mailto:zw.paper@gmail.com"
+
+# Used only for Seo schema
+copyright = "This work is licensed under a Creative Commons Attribution-NonCommercial 4.0 International License."
+
+[params.share]
+  Weibo = true
+  Reddit = true
+  Twitter = true
+  Facebook = true
+
+
+
+  [params.publisher]
+    name = "kweizh"
+
+    [params.publisher.logo]
+      url = "ironman.png"
+      width = 127
+      height = 40
+
+  [params.logo]
+    url = "ironman.png"
+    width = 127
+    height = 40
+
+  [params.image]
+    url = "cover.png"
+    width = 800
+    height = 600

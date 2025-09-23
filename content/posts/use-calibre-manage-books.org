@@ -1,0 +1,11 @@
+#+HUGO_BASE_DIR: ../
+#+TITLE: 使用 Calibre 管理电子书和文档
+#+DATE: 2021-02-22
+#+author: zwPapEr
+#+AUTO_SET_LASTMOD: t
+#+TAGS[]: Reading self-management
+#+CATEGORIES[]: Tech
+#+DRAFT: true
+
+Calibre 管理电子书怎样和原来的命名规则相结合？ - delubee 的回答 - 知乎
+https://www.zhihu.com/question/19835536/answer/106637518
