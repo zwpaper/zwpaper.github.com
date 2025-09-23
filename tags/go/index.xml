@@ -4,14 +4,14 @@
     <title>Go on kWeizh</title>
     <link>https://page.codespaper.com/tags/go/</link>
     <description>Recent content in Go on kWeizh</description>
-    <generator>Hugo -- gohugo.io</generator>
+    <generator>Hugo -- 0.148.2</generator>
     <language>zh-cn</language>
-    <lastBuildDate>Sun, 01 Mar 2020 00:00:00 +0000</lastBuildDate><atom:link href="https://page.codespaper.com/tags/go/index.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Sun, 22 Mar 2020 21:14:08 +0800</lastBuildDate>
+    <atom:link href="https://page.codespaper.com/tags/go/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>Golang 1.14 发布，抢占式调度优化</title>
       <link>https://page.codespaper.com/2020/go14-preemptible/</link>
       <pubDate>Sun, 01 Mar 2020 00:00:00 +0000</pubDate>
-      
       <guid>https://page.codespaper.com/2020/go14-preemptible/</guid>
       <description>&lt;p&gt;&lt;code&gt;Golang&lt;/code&gt; 1.14 在 2020-02-25 正式发布，看了一下 Release Notes，发现有两个点比较有意思：&lt;/p&gt;
 &lt;ul&gt;
@@ -20,20 +20,16 @@
 &lt;/ul&gt;
 &lt;p&gt;这篇文章主要是聊聊调度器这部分。&lt;/p&gt;</description>
     </item>
-    
     <item>
       <title>为什么我觉得 Golang 更好</title>
       <link>https://page.codespaper.com/2019/why-golang/</link>
       <pubDate>Sun, 10 Mar 2019 00:00:00 +0000</pubDate>
-      
       <guid>https://page.codespaper.com/2019/why-golang/</guid>
       <description>&lt;p&gt;最近看到 Rob Pike 在 2012 年写的一篇文章，&lt;a href=&#34;https://commandcenter.blogspot.com/2012/06/less-is-exponentially-more.html&#34;&gt;Less is exponentially more&lt;/a&gt;&lt;/p&gt;
 &lt;blockquote&gt;
 &lt;p&gt;如果你不知道 Rob Pike 是谁：&lt;a href=&#34;https://zh.wikipedia.org/wiki/%25E7%25BE%2585%25E5%258B%2583%25C2%25B7%25E6%25B4%25BE%25E5%2585%258B&#34;&gt;Rob Pike&lt;/a&gt;&lt;/p&gt;
-&lt;p&gt;或者用一句话介绍，Golang 作者之一&lt;/p&gt;
-&lt;/blockquote&gt;
+&lt;p&gt;或者用一句话介绍，Golang 作者之一&lt;/p&gt;&lt;/blockquote&gt;
 &lt;p&gt;结合之前看到对于 Golang 编程思想的讨论，对这篇文章真是相见恨晚&lt;/p&gt;</description>
     </item>
-    
   </channel>
 </rss>

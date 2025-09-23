@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>用 Rust 从零开始写一个 Slack 机器人 (0) | kWeizh</title>
+<meta name="keywords" content="">
+<meta name="description" content="
+
+简介
+
+
+
+Slack 机器人是一个服务端程序，可以通过 Slack 和他进行交互，完成期望的一些动作。
+
+如果你不知道什么是 Slack，可以先了解一下：
+
+About Slack
+
+因为我最近正在学习 Rust，所以本文会使用 Rust 从零开发一个 Slack 机器人，并记录下我碰到的问题，
+最终希望能够做出一个真正能够解决一些实用问题的机器人。
+
+本篇为初章，包含一些简介和 Slack API 的认证的开发。
+
+
+准备
+
+
+
+开发 Slack 机器人需要有准备：
+
+Slack 帐号，并申请开通 Bot user
+带有公网帐号的服务器
+
+如果使用实时信息 API 可以没有公网 IP。
+
+
+
+
+Slack API
+
+
+
+   Slack 提供了三种 API：
+
+
+Web hook
+
+向 Slack 服务器发送 web 请求，从而发送信息到 Slack 上
+
+Event API
+
+订阅具体事件（Event）并由 Slack 发送到指定服务器，由服务器商决定做出什么反应
+
+RTM API
+
+实时信息 API，通过 WebSocket 连接到 Slack，连接后，会收到所有 Slack 的信息
+
+考虑到 HTTP 服务端程序更常用，也足够满足机器人的要求，所以我们使用 Event API。">
+<meta name="author" content="kWeiZh">
+<link rel="canonical" href="https://page.codespaper.com/slack-bot-in-rust/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.8fe10233a706bc87f2e08b3cf97b8bd4c0a80f10675a143675d59212121037c0.css" integrity="sha256-j&#43;ECM6cGvIfy4Is8&#43;XuL1MCoDxBnWhQ2ddWSEhIQN8A=" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://page.codespaper.com/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://page.codespaper.com/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://page.codespaper.com/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://page.codespaper.com/apple-touch-icon.png">
+<link rel="mask-icon" href="https://page.codespaper.com/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://page.codespaper.com/slack-bot-in-rust/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .list:not(.dark)::-webkit-scrollbar-track {
+                background: 0 0;
+            }
+
+            .list:not(.dark)::-webkit-scrollbar-thumb {
+                border-color: var(--theme);
+            }
+        }
+
+    </style>
+</noscript><meta property="og:url" content="https://page.codespaper.com/slack-bot-in-rust/">
+  <meta property="og:site_name" content="kWeizh">
+  <meta property="og:title" content="用 Rust 从零开始写一个 Slack 机器人 (0)">
+  <meta property="og:description" content=" 简介 Slack 机器人是一个服务端程序，可以通过 Slack 和他进行交互，完成期望的一些动作。
+如果你不知道什么是 Slack，可以先了解一下：
+About Slack
+因为我最近正在学习 Rust，所以本文会使用 Rust 从零开发一个 Slack 机器人，并记录下我碰到的问题， 最终希望能够做出一个真正能够解决一些实用问题的机器人。
+本篇为初章，包含一些简介和 Slack API 的认证的开发。
+准备 开发 Slack 机器人需要有准备：
+Slack 帐号，并申请开通 Bot user 带有公网帐号的服务器 如果使用实时信息 API 可以没有公网 IP。
+Slack API Slack 提供了三种 API：
+Web hook 向 Slack 服务器发送 web 请求，从而发送信息到 Slack 上 Event API 订阅具体事件（Event）并由 Slack 发送到指定服务器，由服务器商决定做出什么反应 RTM API 实时信息 API，通过 WebSocket 连接到 Slack，连接后，会收到所有 Slack 的信息 考虑到 HTTP 服务端程序更常用，也足够满足机器人的要求，所以我们使用 Event API。">
+  <meta property="og:locale" content="zh-cn">
+  <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2019-06-01T00:00:00+00:00">
+    <meta property="article:modified_time" content="2019-06-01T00:00:00+00:00">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="用 Rust 从零开始写一个 Slack 机器人 (0)">
+<meta name="twitter:description" content="
+
+简介
+
+
+
+Slack 机器人是一个服务端程序，可以通过 Slack 和他进行交互，完成期望的一些动作。
+
+如果你不知道什么是 Slack，可以先了解一下：
+
+About Slack
+
+因为我最近正在学习 Rust，所以本文会使用 Rust 从零开发一个 Slack 机器人，并记录下我碰到的问题，
+最终希望能够做出一个真正能够解决一些实用问题的机器人。
+
+本篇为初章，包含一些简介和 Slack API 的认证的开发。
+
+
+准备
+
+
+
+开发 Slack 机器人需要有准备：
+
+Slack 帐号，并申请开通 Bot user
+带有公网帐号的服务器
+
+如果使用实时信息 API 可以没有公网 IP。
+
+
+
+
+Slack API
+
+
+
+   Slack 提供了三种 API：
+
+
+Web hook
+
+向 Slack 服务器发送 web 请求，从而发送信息到 Slack 上
+
+Event API
+
+订阅具体事件（Event）并由 Slack 发送到指定服务器，由服务器商决定做出什么反应
+
+RTM API
+
+实时信息 API，通过 WebSocket 连接到 Slack，连接后，会收到所有 Slack 的信息
+
+考虑到 HTTP 服务端程序更常用，也足够满足机器人的要求，所以我们使用 Event API。">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "用 Rust 从零开始写一个 Slack 机器人 (0)",
+      "item": "https://page.codespaper.com/slack-bot-in-rust/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "用 Rust 从零开始写一个 Slack 机器人 (0)",
+  "name": "用 Rust 从零开始写一个 Slack 机器人 (0)",
+  "description": " 简介 Slack 机器人是一个服务端程序，可以通过 Slack 和他进行交互，完成期望的一些动作。\n如果你不知道什么是 Slack，可以先了解一下：\nAbout Slack\n因为我最近正在学习 Rust，所以本文会使用 Rust 从零开发一个 Slack 机器人，并记录下我碰到的问题， 最终希望能够做出一个真正能够解决一些实用问题的机器人。\n本篇为初章，包含一些简介和 Slack API 的认证的开发。\n准备 开发 Slack 机器人需要有准备：\nSlack 帐号，并申请开通 Bot user 带有公网帐号的服务器 如果使用实时信息 API 可以没有公网 IP。\nSlack API Slack 提供了三种 API：\nWeb hook 向 Slack 服务器发送 web 请求，从而发送信息到 Slack 上 Event API 订阅具体事件（Event）并由 Slack 发送到指定服务器，由服务器商决定做出什么反应 RTM API 实时信息 API，通过 WebSocket 连接到 Slack，连接后，会收到所有 Slack 的信息 考虑到 HTTP 服务端程序更常用，也足够满足机器人的要求，所以我们使用 Event API。\n",
+  "keywords": [
+    
+  ],
+  "articleBody": " 简介 Slack 机器人是一个服务端程序，可以通过 Slack 和他进行交互，完成期望的一些动作。\n如果你不知道什么是 Slack，可以先了解一下：\nAbout Slack\n因为我最近正在学习 Rust，所以本文会使用 Rust 从零开发一个 Slack 机器人，并记录下我碰到的问题， 最终希望能够做出一个真正能够解决一些实用问题的机器人。\n本篇为初章，包含一些简介和 Slack API 的认证的开发。\n准备 开发 Slack 机器人需要有准备：\nSlack 帐号，并申请开通 Bot user 带有公网帐号的服务器 如果使用实时信息 API 可以没有公网 IP。\nSlack API Slack 提供了三种 API：\nWeb hook 向 Slack 服务器发送 web 请求，从而发送信息到 Slack 上 Event API 订阅具体事件（Event）并由 Slack 发送到指定服务器，由服务器商决定做出什么反应 RTM API 实时信息 API，通过 WebSocket 连接到 Slack，连接后，会收到所有 Slack 的信息 考虑到 HTTP 服务端程序更常用，也足够满足机器人的要求，所以我们使用 Event API。\n关于几种 API 的区别，可以看一下 这篇文章\nEvent API 定义可以看 Slack 官网：\nhttps://api.slack.com/events-api\nRust Rust 是目前最受开发者喜爱的编程语言：Most Loved, Dreaded, and Wanted Languages\n主要特点是内存安全，无需 GC，高性能。\n语法相对比较特别，本文也是希望通过实践，熟悉 Rust。\n实现 Rocket 认证 https://api.slack.com/docs/verifying-requests-from-slack\n打印测试\nlet code = mac.result().code(); let s = hex::encode(\u0026code); println!(\"{}\", s); ",
+  "wordCount" : "103",
+  "inLanguage": "en",
+  "datePublished": "2019-06-01T00:00:00Z",
+  "dateModified": "2019-06-01T00:00:00Z",
+  "author":{
+    "@type": "Person",
+    "name": "kWeiZh"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://page.codespaper.com/slack-bot-in-rust/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "kWeizh",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://page.codespaper.com/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+
+<body class="" id="top">
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.body.classList.add('dark');
+    } else if (localStorage.getItem("pref-theme") === "light") {
+        document.body.classList.remove('dark')
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.body.classList.add('dark');
+    }
+
+</script>
+
+<header class="header">
+    <nav class="nav">
+        <div class="logo">
+            <a href="https://page.codespaper.com/" accesskey="h" title="kWeizh (Alt + H)">kWeizh</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu">
+            <li>
+                <a href="https://page.codespaper.com/posts/" title="Blog">
+                    <span>Blog</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://page.codespaper.com/categories/" title="Categories">
+                    <span>Categories</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://page.codespaper.com/tags/" title="Tags">
+                    <span>Tags</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      用 Rust 从零开始写一个 Slack 机器人 (0)
+    </h1>
+    <div class="post-meta"><span title='2019-06-01 00:00:00 +0000 UTC'>June 1, 2019</span>&nbsp;·&nbsp;kWeiZh
+
+</div>
+  </header> 
+  <div class="post-content">
+<div id="outline-container-headline-1" class="outline-2">
+<h2 id="headline-1">
+简介
+</h2>
+<div id="outline-text-headline-1" class="outline-text-2">
+<p>
+Slack 机器人是一个服务端程序，可以通过 Slack 和他进行交互，完成期望的一些动作。</p>
+<p>
+如果你不知道什么是 Slack，可以先了解一下：</p>
+<p>
+<a href="https://slack.com/intl/en-cn/about">About Slack</a></p>
+<p>
+因为我最近正在学习 Rust，所以本文会使用 Rust 从零开发一个 Slack 机器人，并记录下我碰到的问题，
+最终希望能够做出一个真正能够解决一些实用问题的机器人。</p>
+<p>
+本篇为初章，包含一些简介和 Slack API 的认证的开发。</p>
+<div id="outline-container-headline-2" class="outline-3">
+<h3 id="headline-2">
+准备
+</h3>
+<div id="outline-text-headline-2" class="outline-text-3">
+<p>
+开发 Slack 机器人需要有准备：</p>
+<ul>
+<li>Slack 帐号，并申请开通 Bot user</li>
+<li>带有公网帐号的服务器</li>
+</ul>
+<p>如果使用实时信息 API 可以没有公网 IP。</p>
+</div>
+</div>
+<div id="outline-container-headline-3" class="outline-3">
+<h3 id="headline-3">
+Slack API
+</h3>
+<div id="outline-text-headline-3" class="outline-text-3">
+<p>
+   Slack 提供了三种 API：</p>
+<dl>
+<dt>
+Web hook
+</dt>
+<dd>向 Slack 服务器发送 web 请求，从而发送信息到 Slack 上</dd>
+<dt>
+Event API
+</dt>
+<dd>订阅具体事件（Event）并由 Slack 发送到指定服务器，由服务器商决定做出什么反应</dd>
+<dt>
+RTM API
+</dt>
+<dd>实时信息 API，通过 WebSocket 连接到 Slack，连接后，会收到所有 Slack 的信息</dd>
+</dl>
+<p>考虑到 HTTP 服务端程序更常用，也足够满足机器人的要求，所以我们使用 Event API。</p>
+<p>
+ 关于几种 API 的区别，可以看一下 <a href="https://medium.com/slack-developer-blog/getting-started-with-slacks-apis-f930c73fc889">这篇文章</a></p>
+<p>
+ Event API 定义可以看 Slack 官网：</p>
+<p>
+ <a href="https://api.slack.com/events-api">https://api.slack.com/events-api</a></p>
+</div>
+</div>
+<div id="outline-container-headline-4" class="outline-3">
+<h3 id="headline-4">
+Rust
+</h3>
+<div id="outline-text-headline-4" class="outline-text-3">
+<p>
+   Rust 是目前最受开发者喜爱的编程语言：<a href="https://insights.stackoverflow.com/survey/2019#technology-_-most-loved-dreaded-and-wanted-languages">Most Loved, Dreaded, and Wanted Languages</a></p>
+<p>
+   主要特点是内存安全，无需 GC，高性能。</p>
+<p>
+   语法相对比较特别，本文也是希望通过实践，熟悉 Rust。</p>
+</div>
+</div>
+</div>
+</div>
+<div id="outline-container-headline-5" class="outline-2">
+<h2 id="headline-5">
+实现
+</h2>
+<div id="outline-text-headline-5" class="outline-text-2">
+<div id="outline-container-headline-6" class="outline-3">
+<h3 id="headline-6">
+Rocket
+</h3>
+</div>
+<div id="outline-container-headline-7" class="outline-3">
+<h3 id="headline-7">
+认证
+</h3>
+<div id="outline-text-headline-7" class="outline-text-3">
+<p>
+   <a href="https://api.slack.com/docs/verifying-requests-from-slack">https://api.slack.com/docs/verifying-requests-from-slack</a></p>
+<p>
+   打印测试</p>
+<div class="src src-rust">
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-rust" data-lang="rust"><span style="display:flex;"><span>  <span style="color:#66d9ef">let</span> code <span style="color:#f92672">=</span> mac.result().code();
+</span></span><span style="display:flex;"><span>  <span style="color:#66d9ef">let</span> s <span style="color:#f92672">=</span> hex::encode(<span style="color:#f92672">&amp;</span>code);
+</span></span><span style="display:flex;"><span>  <span style="color:#a6e22e">println!</span>(<span style="color:#e6db74">&#34;</span><span style="color:#e6db74">{}</span><span style="color:#e6db74">&#34;</span>, s);</span></span></code></pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+    </ul>
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2025 <a href="https://page.codespaper.com/">kWeizh</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
+        <path d="M12 6H0l6-6z" />
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu')
+    if (menu) {
+        menu.scrollLeft = localStorage.getItem("menu-scroll-position");
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var mybutton = document.getElementById("top-link");
+    window.onscroll = function () {
+        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
+            mybutton.style.visibility = "visible";
+            mybutton.style.opacity = "1";
+        } else {
+            mybutton.style.visibility = "hidden";
+            mybutton.style.opacity = "0";
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        if (document.body.className.includes("dark")) {
+            document.body.classList.remove('dark');
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            document.body.classList.add('dark');
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

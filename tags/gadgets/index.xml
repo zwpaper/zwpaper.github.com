@@ -4,19 +4,18 @@
     <title>Gadgets on kWeizh</title>
     <link>https://page.codespaper.com/tags/gadgets/</link>
     <description>Recent content in Gadgets on kWeizh</description>
-    <generator>Hugo -- gohugo.io</generator>
+    <generator>Hugo -- 0.148.2</generator>
     <language>zh-cn</language>
-    <lastBuildDate>Sun, 08 Mar 2020 00:00:00 +0000</lastBuildDate><atom:link href="https://page.codespaper.com/tags/gadgets/index.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Sun, 22 Mar 2020 20:53:02 +0800</lastBuildDate>
+    <atom:link href="https://page.codespaper.com/tags/gadgets/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>从 NextCloud 替换为 Seafile</title>
       <link>https://page.codespaper.com/2020/from-nextcloud-to-seafile/</link>
       <pubDate>Sun, 08 Mar 2020 00:00:00 +0000</pubDate>
-      
       <guid>https://page.codespaper.com/2020/from-nextcloud-to-seafile/</guid>
       <description>&lt;p&gt;之前自己组装了一台 NAS，用作私有云，解决大容量网盘，自己跑的一些小应用的问题，还计划作为软路由。
 当时对网盘的选择是 NextCloud，最主要的原因就是这是有名气的 Self Hosted 网盘里，最开源的选项，
 而这周末，我还是决定更换到 Seafile。&lt;/p&gt;</description>
     </item>
-    
   </channel>
 </rss>

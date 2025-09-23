@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>Kubernetes Scheduler 源码阅读 | kWeizh</title>
+<meta name="keywords" content="">
+<meta name="description" content="
+
+Config
+
+
+
+https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/api/v1/types.go#L31
+
+  {
+      &#34;kind&#34; : &#34;Policy&#34;,
+      &#34;apiVersion&#34; : &#34;v1&#34;,
+      &#34;extenders&#34; : [
+          {
+              &#34;urlPrefix&#34;: &#34;http://127.0.0.1:3456/scheduler&#34;,
+              &#34;filterVerb&#34;: &#34;predicates&#34;,
+              &#34;enableHttps&#34;: false,
+              &#34;nodeCacheCapable&#34;: false,
+              &#34;managedResources&#34;: [{
+                  &#34;name&#34;: &#34;tencent.com/vcuda-core&#34;,
+                  &#34;ignoredByScheduler&#34;: false
+              }, {
+                  &#34;name&#34;: &#34;tencent.com/vcuda-memory&#34;,
+                  &#34;ignoredByScheduler&#34;: false
+              }]
+          }
+      ],
+      &#34;hardPodAffinitySymmetricWeight&#34; : 10,
+      &#34;alwaysCheckAllPredicates&#34; : false
+  }
+
+
+
+
+
+Scheduling
+
+
+
+谁调用 MakeNextPod, 然后调 schedulerOne?
+scheduling_queue.go:815] About to try and schedule pod default/engine-static-feature-db-worker-p4-3-0
+https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/internal/queue/scheduling_queue.go#L811
+
+scheduler.go:456] Attempting to schedule pod: default/engine-static-feature-db-worker-p4-3-0
+https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/scheduler.go#L442
+
+sched.schedule
+https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/scheduler.go#L283
+
+
+sched.config.Algorithm.Schedule(pod, sched.config.NodeLister)
+
+scheduler.algorithm = NewGenericScheduler -&gt; genericScheduler
+
+sched.config.NodeLister = core node lister">
+<meta name="author" content="zwPapEr">
+<link rel="canonical" href="https://page.codespaper.com/kube-scheduler-source-code/">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.8fe10233a706bc87f2e08b3cf97b8bd4c0a80f10675a143675d59212121037c0.css" integrity="sha256-j&#43;ECM6cGvIfy4Is8&#43;XuL1MCoDxBnWhQ2ddWSEhIQN8A=" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://page.codespaper.com/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://page.codespaper.com/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://page.codespaper.com/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://page.codespaper.com/apple-touch-icon.png">
+<link rel="mask-icon" href="https://page.codespaper.com/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://page.codespaper.com/kube-scheduler-source-code/">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .list:not(.dark)::-webkit-scrollbar-track {
+                background: 0 0;
+            }
+
+            .list:not(.dark)::-webkit-scrollbar-thumb {
+                border-color: var(--theme);
+            }
+        }
+
+    </style>
+</noscript><meta property="og:url" content="https://page.codespaper.com/kube-scheduler-source-code/">
+  <meta property="og:site_name" content="kWeizh">
+  <meta property="og:title" content="Kubernetes Scheduler 源码阅读">
+  <meta property="og:description" content=" Config https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/api/v1/types.go#L31
+{ &#34;kind&#34; : &#34;Policy&#34;, &#34;apiVersion&#34; : &#34;v1&#34;, &#34;extenders&#34; : [ { &#34;urlPrefix&#34;: &#34;http://127.0.0.1:3456/scheduler&#34;, &#34;filterVerb&#34;: &#34;predicates&#34;, &#34;enableHttps&#34;: false, &#34;nodeCacheCapable&#34;: false, &#34;managedResources&#34;: [{ &#34;name&#34;: &#34;tencent.com/vcuda-core&#34;, &#34;ignoredByScheduler&#34;: false }, { &#34;name&#34;: &#34;tencent.com/vcuda-memory&#34;, &#34;ignoredByScheduler&#34;: false }] } ], &#34;hardPodAffinitySymmetricWeight&#34; : 10, &#34;alwaysCheckAllPredicates&#34; : false } Scheduling 谁调用 MakeNextPod, 然后调 schedulerOne? scheduling_queue.go:815] About to try and schedule pod default/engine-static-feature-db-worker-p4-3-0 https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/internal/queue/scheduling_queue.go#L811
+scheduler.go:456] Attempting to schedule pod: default/engine-static-feature-db-worker-p4-3-0 https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/scheduler.go#L442
+sched.schedule https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/scheduler.go#L283
+sched.config.Algorithm.Schedule(pod, sched.config.NodeLister)
+scheduler.algorithm = NewGenericScheduler -&gt; genericScheduler sched.config.NodeLister = core node lister">
+  <meta property="og:locale" content="zh-cn">
+  <meta property="og:type" content="article">
+    <meta property="article:published_time" content="2020-03-20T00:00:00+00:00">
+    <meta property="article:modified_time" content="2020-03-20T00:00:00+00:00">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Kubernetes Scheduler 源码阅读">
+<meta name="twitter:description" content="
+
+Config
+
+
+
+https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/api/v1/types.go#L31
+
+  {
+      &#34;kind&#34; : &#34;Policy&#34;,
+      &#34;apiVersion&#34; : &#34;v1&#34;,
+      &#34;extenders&#34; : [
+          {
+              &#34;urlPrefix&#34;: &#34;http://127.0.0.1:3456/scheduler&#34;,
+              &#34;filterVerb&#34;: &#34;predicates&#34;,
+              &#34;enableHttps&#34;: false,
+              &#34;nodeCacheCapable&#34;: false,
+              &#34;managedResources&#34;: [{
+                  &#34;name&#34;: &#34;tencent.com/vcuda-core&#34;,
+                  &#34;ignoredByScheduler&#34;: false
+              }, {
+                  &#34;name&#34;: &#34;tencent.com/vcuda-memory&#34;,
+                  &#34;ignoredByScheduler&#34;: false
+              }]
+          }
+      ],
+      &#34;hardPodAffinitySymmetricWeight&#34; : 10,
+      &#34;alwaysCheckAllPredicates&#34; : false
+  }
+
+
+
+
+
+Scheduling
+
+
+
+谁调用 MakeNextPod, 然后调 schedulerOne?
+scheduling_queue.go:815] About to try and schedule pod default/engine-static-feature-db-worker-p4-3-0
+https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/internal/queue/scheduling_queue.go#L811
+
+scheduler.go:456] Attempting to schedule pod: default/engine-static-feature-db-worker-p4-3-0
+https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/scheduler.go#L442
+
+sched.schedule
+https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/scheduler.go#L283
+
+
+sched.config.Algorithm.Schedule(pod, sched.config.NodeLister)
+
+scheduler.algorithm = NewGenericScheduler -&gt; genericScheduler
+
+sched.config.NodeLister = core node lister">
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Kubernetes Scheduler 源码阅读",
+      "item": "https://page.codespaper.com/kube-scheduler-source-code/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Kubernetes Scheduler 源码阅读",
+  "name": "Kubernetes Scheduler 源码阅读",
+  "description": " Config https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/api/v1/types.go#L31\n{ \u0026#34;kind\u0026#34; : \u0026#34;Policy\u0026#34;, \u0026#34;apiVersion\u0026#34; : \u0026#34;v1\u0026#34;, \u0026#34;extenders\u0026#34; : [ { \u0026#34;urlPrefix\u0026#34;: \u0026#34;http://127.0.0.1:3456/scheduler\u0026#34;, \u0026#34;filterVerb\u0026#34;: \u0026#34;predicates\u0026#34;, \u0026#34;enableHttps\u0026#34;: false, \u0026#34;nodeCacheCapable\u0026#34;: false, \u0026#34;managedResources\u0026#34;: [{ \u0026#34;name\u0026#34;: \u0026#34;tencent.com/vcuda-core\u0026#34;, \u0026#34;ignoredByScheduler\u0026#34;: false }, { \u0026#34;name\u0026#34;: \u0026#34;tencent.com/vcuda-memory\u0026#34;, \u0026#34;ignoredByScheduler\u0026#34;: false }] } ], \u0026#34;hardPodAffinitySymmetricWeight\u0026#34; : 10, \u0026#34;alwaysCheckAllPredicates\u0026#34; : false } Scheduling 谁调用 MakeNextPod, 然后调 schedulerOne? scheduling_queue.go:815] About to try and schedule pod default/engine-static-feature-db-worker-p4-3-0 https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/internal/queue/scheduling_queue.go#L811\nscheduler.go:456] Attempting to schedule pod: default/engine-static-feature-db-worker-p4-3-0 https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/scheduler.go#L442\nsched.schedule https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/scheduler.go#L283\nsched.config.Algorithm.Schedule(pod, sched.config.NodeLister)\nscheduler.algorithm = NewGenericScheduler -\u0026gt; genericScheduler sched.config.NodeLister = core node lister\n",
+  "keywords": [
+    
+  ],
+  "articleBody": " Config https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/api/v1/types.go#L31\n{ \"kind\" : \"Policy\", \"apiVersion\" : \"v1\", \"extenders\" : [ { \"urlPrefix\": \"http://127.0.0.1:3456/scheduler\", \"filterVerb\": \"predicates\", \"enableHttps\": false, \"nodeCacheCapable\": false, \"managedResources\": [{ \"name\": \"tencent.com/vcuda-core\", \"ignoredByScheduler\": false }, { \"name\": \"tencent.com/vcuda-memory\", \"ignoredByScheduler\": false }] } ], \"hardPodAffinitySymmetricWeight\" : 10, \"alwaysCheckAllPredicates\" : false } Scheduling 谁调用 MakeNextPod, 然后调 schedulerOne? scheduling_queue.go:815] About to try and schedule pod default/engine-static-feature-db-worker-p4-3-0 https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/internal/queue/scheduling_queue.go#L811\nscheduler.go:456] Attempting to schedule pod: default/engine-static-feature-db-worker-p4-3-0 https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/scheduler.go#L442\nsched.schedule https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/scheduler.go#L283\nsched.config.Algorithm.Schedule(pod, sched.config.NodeLister)\nscheduler.algorithm = NewGenericScheduler -\u003e genericScheduler sched.config.NodeLister = core node lister\ngenericScheduler.Schedule\ngenericScheduler.findNodesThatFit\ngenericScheduler.predicates(自带 predicates) len == 0 -\u003e all 否则\nnumNodesToFind = numFeasibleNodesToFind 目标个数，到这个数就不找了 checkNode 塞到 ParallelizeUntil -\u003e 16 个 worker 处理所有 node\npodFitsOnNode\nall predicates: https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/algorithm/predicates/predicates.go#L143, 包括 resources extenders(目前是 HTTP Extenders: https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/core/extender.go#L42:6)\nh.managedResources.Len() == 0 { return true\t} \u0026\u0026 if h.hasManagedResources { return true } extender.IsIgnorable() 当 http extender 返回 err, 如果 ignorable, 就 ignore, 否则返回空列表 new scheduler provider: GetAlgorithmProvider -\u003e CreateFromKeys -\u003e NewGenericScheduler policy: CreateFromConfig -\u003e CreateFromKeys -\u003e core.NewGenericScheduler\npolicy(file,cm)读取文件内容方式不同\ninitPolicyFromFile(source.Policy.File.Path, policy); initPolicyFromConfigMap(client, source.Policy.ConfigMap, policy); policy schedulerapi.ExtenderConfig:\nstruct { URLPrefix string FilterVerb string PreemptVerb string PrioritizeVerb string Weight int BindVerb string EnableHTTPS bool TLSConfig *ExtenderTLSConfig HTTPTimeout Duration NodeCacheCapable bool ManagedResources []ExtenderManagedResource Ignorable bool } scheduler.algorithm = NewGenericScheduler -\u003e genericScheduler\nCreateFromConfig:\nif policy.Predicates == nil\nklog.V(2).Infof(\"Using predicates from algorithm provider '%v'\", DefaultProvider) if policy.Priorities == nil {\nklog.V(2).Infof(\"Using priorities from algorithm provider '%v'\", DefaultProvider) for ii := range policy.ExtenderConfigs {\nklog.V(2).Infof(\"Creating extender with config %+v\", policy.ExtenderConfigs[ii]) extender, err := core.NewHTTPExtender(\u0026policy.ExtenderConfigs[ii]) if !extender.IsIgnorable() :\n有一个 ignorable 列表，在 extender 列表最后， 有一个 ignoredExtendedResources 列表 for _, r := range policy.ExtenderConfigs[ii].ManagedResources {\nif r.IgnoredByScheduler {\nignoredExtendedResources.Insert(string(r.Name)) 默认： predicates 'map[CheckNodeUnschedulable:{} CheckVolumeBinding:{} GeneralPredicates:{} MatchInterPodAffinity:{} MaxAzureDiskVolumeCount:{} MaxCSIVolumeCountPred:{} MaxEBSVolumeCount:{} MaxGCEPDVolumeCount:{} NoDiskConflict:{} NoVolumeZoneConflict:{} PodToleratesNodeTaints:{}]' and priority functions 'map[BalancedResourceAllocation:{} ImageLocalityPriority:{} InterPodAffinityPriority:{} LeastRequestedPriority:{} NodeAffinityPriority:{} NodePreferAvoidPodsPriority:{} SelectorSpreadPriority:{} TaintTolerationPriority:{}]'\n",
+  "wordCount" : "276",
+  "inLanguage": "en",
+  "datePublished": "2020-03-20T00:00:00Z",
+  "dateModified": "2020-03-20T00:00:00Z",
+  "author":{
+    "@type": "Person",
+    "name": "zwPapEr"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://page.codespaper.com/kube-scheduler-source-code/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "kWeizh",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://page.codespaper.com/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+
+<body class="" id="top">
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.body.classList.add('dark');
+    } else if (localStorage.getItem("pref-theme") === "light") {
+        document.body.classList.remove('dark')
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.body.classList.add('dark');
+    }
+
+</script>
+
+<header class="header">
+    <nav class="nav">
+        <div class="logo">
+            <a href="https://page.codespaper.com/" accesskey="h" title="kWeizh (Alt + H)">kWeizh</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
+                    <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu">
+            <li>
+                <a href="https://page.codespaper.com/posts/" title="Blog">
+                    <span>Blog</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://page.codespaper.com/categories/" title="Categories">
+                    <span>Categories</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://page.codespaper.com/tags/" title="Tags">
+                    <span>Tags</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title entry-hint-parent">
+      Kubernetes Scheduler 源码阅读
+    </h1>
+    <div class="post-meta"><span title='2020-03-20 00:00:00 +0000 UTC'>March 20, 2020</span>&nbsp;·&nbsp;zwPapEr
+
+</div>
+  </header> 
+  <div class="post-content">
+<div id="outline-container-headline-1" class="outline-3">
+<h3 id="headline-1">
+Config
+</h3>
+<div id="outline-text-headline-1" class="outline-text-3">
+<p>
+https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/api/v1/types.go#L31</p>
+<div class="src src-json">
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-json" data-lang="json"><span style="display:flex;"><span>  {
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;kind&#34;</span> : <span style="color:#e6db74">&#34;Policy&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;apiVersion&#34;</span> : <span style="color:#e6db74">&#34;v1&#34;</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;extenders&#34;</span> : [
+</span></span><span style="display:flex;"><span>          {
+</span></span><span style="display:flex;"><span>              <span style="color:#f92672">&#34;urlPrefix&#34;</span>: <span style="color:#e6db74">&#34;http://127.0.0.1:3456/scheduler&#34;</span>,
+</span></span><span style="display:flex;"><span>              <span style="color:#f92672">&#34;filterVerb&#34;</span>: <span style="color:#e6db74">&#34;predicates&#34;</span>,
+</span></span><span style="display:flex;"><span>              <span style="color:#f92672">&#34;enableHttps&#34;</span>: <span style="color:#66d9ef">false</span>,
+</span></span><span style="display:flex;"><span>              <span style="color:#f92672">&#34;nodeCacheCapable&#34;</span>: <span style="color:#66d9ef">false</span>,
+</span></span><span style="display:flex;"><span>              <span style="color:#f92672">&#34;managedResources&#34;</span>: [{
+</span></span><span style="display:flex;"><span>                  <span style="color:#f92672">&#34;name&#34;</span>: <span style="color:#e6db74">&#34;tencent.com/vcuda-core&#34;</span>,
+</span></span><span style="display:flex;"><span>                  <span style="color:#f92672">&#34;ignoredByScheduler&#34;</span>: <span style="color:#66d9ef">false</span>
+</span></span><span style="display:flex;"><span>              }, {
+</span></span><span style="display:flex;"><span>                  <span style="color:#f92672">&#34;name&#34;</span>: <span style="color:#e6db74">&#34;tencent.com/vcuda-memory&#34;</span>,
+</span></span><span style="display:flex;"><span>                  <span style="color:#f92672">&#34;ignoredByScheduler&#34;</span>: <span style="color:#66d9ef">false</span>
+</span></span><span style="display:flex;"><span>              }]
+</span></span><span style="display:flex;"><span>          }
+</span></span><span style="display:flex;"><span>      ],
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;hardPodAffinitySymmetricWeight&#34;</span> : <span style="color:#ae81ff">10</span>,
+</span></span><span style="display:flex;"><span>      <span style="color:#f92672">&#34;alwaysCheckAllPredicates&#34;</span> : <span style="color:#66d9ef">false</span>
+</span></span><span style="display:flex;"><span>  }</span></span></code></pre></div>
+</div>
+</div>
+</div>
+<div id="outline-container-headline-2" class="outline-3">
+<h3 id="headline-2">
+Scheduling
+</h3>
+<div id="outline-text-headline-2" class="outline-text-3">
+<p>
+谁调用 MakeNextPod, 然后调 schedulerOne?
+scheduling_queue.go:815] About to try and schedule pod default/engine-static-feature-db-worker-p4-3-0
+<a href="https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/internal/queue/scheduling_queue.go#L811">https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/internal/queue/scheduling_queue.go#L811</a></p>
+<p>
+scheduler.go:456] Attempting to schedule pod: default/engine-static-feature-db-worker-p4-3-0
+<a href="https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/scheduler.go#L442">https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/scheduler.go#L442</a></p>
+<p>
+sched.schedule
+<a href="https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/scheduler.go#L283">https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/scheduler.go#L283</a></p>
+<ul>
+<li>
+<p>sched.config.Algorithm.Schedule(pod, sched.config.NodeLister)</p>
+<ul>
+<li>scheduler.algorithm = NewGenericScheduler -&gt; genericScheduler</li>
+<li>
+<p>sched.config.NodeLister = core node lister</p>
+<ul>
+<li>
+<p>genericScheduler.Schedule</p>
+<ul>
+<li>
+<p>genericScheduler.findNodesThatFit</p>
+<ul>
+<li>genericScheduler.predicates(自带 predicates) len == 0 -&gt; all</li>
+<li>
+<p>否则</p>
+<ul>
+<li>numNodesToFind = numFeasibleNodesToFind 目标个数，到这个数就不找了</li>
+<li>
+<p>checkNode 塞到 ParallelizeUntil -&gt; 16 个 worker 处理所有 node</p>
+<ul>
+<li>
+<p>podFitsOnNode</p>
+<ul>
+<li>all predicates: <a href="https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/algorithm/predicates/predicates.go#L143,">https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/algorithm/predicates/predicates.go#L143,</a> 包括 resources</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p>extenders(目前是 HTTP Extenders: <a href="https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/core/extender.go#L42:6)">https://sourcegraph.com/github.com/kubernetes/kubernetes@v1.15.9/-/blob/pkg/scheduler/core/extender.go#L42:6)</a></p>
+<ul>
+<li>h.managedResources.Len() == 0 { return true	} &amp;&amp; if h.hasManagedResources { return true }</li>
+<li>extender.IsIgnorable() 当 http extender 返回 err, 如果 ignorable, 就 ignore, 否则返回空列表</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</div>
+</div>
+<div id="outline-container-headline-3" class="outline-3">
+<h3 id="headline-3">
+new scheduler
+</h3>
+<div id="outline-text-headline-3" class="outline-text-3">
+<p>provider: GetAlgorithmProvider -&gt; CreateFromKeys -&gt; NewGenericScheduler
+policy: CreateFromConfig -&gt; CreateFromKeys -&gt; core.NewGenericScheduler</p>
+<p>
+policy(file,cm)读取文件内容方式不同</p>
+<ul>
+<li>initPolicyFromFile(source.Policy.File.Path, policy);</li>
+<li>initPolicyFromConfigMap(client, source.Policy.ConfigMap, policy);</li>
+</ul>
+<p>policy
+schedulerapi.ExtenderConfig:</p>
+<div class="src src-go">
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-go" data-lang="go"><span style="display:flex;"><span>  <span style="color:#66d9ef">struct</span> {
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">URLPrefix</span> <span style="color:#66d9ef">string</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">FilterVerb</span> <span style="color:#66d9ef">string</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">PreemptVerb</span> <span style="color:#66d9ef">string</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">PrioritizeVerb</span> <span style="color:#66d9ef">string</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">Weight</span> <span style="color:#66d9ef">int</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">BindVerb</span> <span style="color:#66d9ef">string</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">EnableHTTPS</span> <span style="color:#66d9ef">bool</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">TLSConfig</span> <span style="color:#f92672">*</span><span style="color:#a6e22e">ExtenderTLSConfig</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">HTTPTimeout</span> <span style="color:#a6e22e">Duration</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">NodeCacheCapable</span> <span style="color:#66d9ef">bool</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">ManagedResources</span> []<span style="color:#a6e22e">ExtenderManagedResource</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#a6e22e">Ignorable</span> <span style="color:#66d9ef">bool</span>
+</span></span><span style="display:flex;"><span>  }</span></span></code></pre></div>
+</div>
+<p>
+scheduler.algorithm = NewGenericScheduler -&gt; genericScheduler</p>
+<p>
+CreateFromConfig:</p>
+<ul>
+<li>
+<p>if policy.Predicates == nil</p>
+<ul>
+<li>klog.V(2).Infof(&#34;Using predicates from algorithm provider &#39;%v&#39;&#34;, DefaultProvider)</li>
+</ul>
+</li>
+<li>
+<p>if policy.Priorities == nil {</p>
+<ul>
+<li>klog.V(2).Infof(&#34;Using priorities from algorithm provider &#39;%v&#39;&#34;, DefaultProvider)</li>
+</ul>
+</li>
+<li>
+<p>for ii := range policy.ExtenderConfigs {</p>
+<ul>
+<li>klog.V(2).Infof(&#34;Creating extender with config %+v&#34;, policy.ExtenderConfigs[ii])</li>
+<li>extender, err := core.NewHTTPExtender(&amp;policy.ExtenderConfigs[ii])</li>
+<li>
+<p>if !extender.IsIgnorable() :</p>
+<ul>
+<li>有一个 ignorable 列表，在 extender 列表最后，</li>
+<li>有一个 ignoredExtendedResources 列表</li>
+</ul>
+</li>
+<li>
+<p>for _, r := range policy.ExtenderConfigs[ii].ManagedResources {</p>
+<ul>
+<li>
+<p>if r.IgnoredByScheduler {</p>
+<ul>
+<li>ignoredExtendedResources.Insert(string(r.Name))</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p>默认：
+predicates &#39;map[CheckNodeUnschedulable:{} CheckVolumeBinding:{} GeneralPredicates:{} MatchInterPodAffinity:{} MaxAzureDiskVolumeCount:{} MaxCSIVolumeCountPred:{} MaxEBSVolumeCount:{} MaxGCEPDVolumeCount:{} NoDiskConflict:{} NoVolumeZoneConflict:{} PodToleratesNodeTaints:{}]&#39; and priority functions &#39;map[BalancedResourceAllocation:{} ImageLocalityPriority:{} InterPodAffinityPriority:{} LeastRequestedPriority:{} NodeAffinityPriority:{} NodePreferAvoidPodsPriority:{} SelectorSpreadPriority:{} TaintTolerationPriority:{}]&#39;</p>
+</div>
+</div>
+
+
+  </div>
+
+  <footer class="post-footer">
+    <ul class="post-tags">
+    </ul>
+  </footer>
+</article>
+    </main>
+    
+<footer class="footer">
+        <span>&copy; 2025 <a href="https://page.codespaper.com/">kWeizh</a></span> · 
+
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
+        <path d="M12 6H0l6-6z" />
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu')
+    if (menu) {
+        menu.scrollLeft = localStorage.getItem("menu-scroll-position");
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var mybutton = document.getElementById("top-link");
+    window.onscroll = function () {
+        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
+            mybutton.style.visibility = "visible";
+            mybutton.style.opacity = "1";
+        } else {
+            mybutton.style.visibility = "hidden";
+            mybutton.style.opacity = "0";
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        if (document.body.className.includes("dark")) {
+            document.body.classList.remove('dark');
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            document.body.classList.add('dark');
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+</body>
+
+</html>

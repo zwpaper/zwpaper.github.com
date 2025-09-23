@@ -10,7 +10,7 @@
 <meta name="description" content="Posts - kWeizh">
 <meta name="author" content="kWeiZh">
 <link rel="canonical" href="https://page.codespaper.com/posts/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.5cfc680b1eeaeef9efbced92d46c2a9e876b72ee14fba85846afc4cff9e6e6f8.css" integrity="sha256-XPxoCx7q7vnvvO2S1Gwqnodrcu4U&#43;6hYRq/Ez/nm5vg=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/assets/css/stylesheet.8fe10233a706bc87f2e08b3cf97b8bd4c0a80f10675a143675d59212121037c0.css" integrity="sha256-j&#43;ECM6cGvIfy4Is8&#43;XuL1MCoDxBnWhQ2ddWSEhIQN8A=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://page.codespaper.com/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://page.codespaper.com/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://page.codespaper.com/favicon-32x32.png">
@@ -19,6 +19,7 @@
 <meta name="theme-color" content="#2e2e33">
 <meta name="msapplication-TileColor" content="#2e2e33">
 <link rel="alternate" type="application/rss+xml" href="https://page.codespaper.com/posts/index.xml">
+<link rel="alternate" hreflang="en" href="https://page.codespaper.com/posts/">
 <noscript>
     <style>
         #theme-toggle,
@@ -36,7 +37,7 @@
                 --secondary: rgb(155, 156, 157);
                 --tertiary: rgb(65, 66, 68);
                 --content: rgb(196, 196, 197);
-                --hljs-bg: rgb(46, 46, 51);
+                --code-block-bg: rgb(46, 46, 51);
                 --code-bg: rgb(55, 56, 62);
                 --border: rgb(51, 51, 51);
             }
@@ -55,26 +56,14 @@
         }
 
     </style>
-</noscript>
-<script>
-var doNotTrack = false;
-if (!doNotTrack) {
-	(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-	(i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-	m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-	})(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
-	ga('create', 'UA-135939181-1', 'auto');
-	
-	ga('send', 'pageview');
-}
-</script><meta property="og:title" content="Posts" />
-<meta property="og:description" content="" />
-<meta property="og:type" content="website" />
-<meta property="og:url" content="https://page.codespaper.com/posts/" /><meta property="og:site_name" content="kWeiZh" />
-
-<meta name="twitter:card" content="summary"/>
-<meta name="twitter:title" content="Posts"/>
-<meta name="twitter:description" content=""/>
+</noscript><meta property="og:url" content="https://page.codespaper.com/posts/">
+  <meta property="og:site_name" content="kWeizh">
+  <meta property="og:title" content="Posts">
+  <meta property="og:locale" content="zh-cn">
+  <meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Posts">
+<meta name="twitter:description" content="">
 
 
 <script type="application/ld+json">
@@ -110,7 +99,7 @@ if (!doNotTrack) {
         <div class="logo">
             <a href="https://page.codespaper.com/" accesskey="h" title="kWeizh (Alt + H)">kWeizh</a>
             <div class="logo-switches">
-                <button id="theme-toggle" accesskey="t" title="(Alt + T)">
+                <button id="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
                     <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                         stroke-linejoin="round">
@@ -160,7 +149,26 @@ if (!doNotTrack) {
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2>收到第一次的周期开源赞助
+    <h2 class="entry-hint-parent">懒猫算力舱体验：家用 AI 助手的开始
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p>懒猫算力舱 作为一个忍不住折腾的选手，之前一直是自己组装 NAS，直到去年机缘巧合购买了懒猫微服尝鲜， 用了一段时间后发现确实好用，而且架不住过度豪华的客服团队，懒猫微服也成了主力 NAS， 于是一方面为了自己使用方便，一方面眼红老王（懒猫团队的CEO）的红包，提了一些意见，也帮忙做了一些小贡献。 没想到老王竟然给我寄来了一台算力舱作为感谢。收到包裹的时候，还是有点激动的， 上手体验之后，也确实是超出预期。
+不得不说老王的字写得还挺好的，
+开箱体验 打开包装的瞬间，第一感觉就是包装真的很用心。 之前就有听老王在群里一直说花了很大力气设计包装和算力舱，实际上手的厚重感和严丝合缝的感觉，可以说是用料丰富版的苹果包装。 机器本身的工业设计也相当不错，金属外壳的跑车形态给人一种专业设备的感觉，配合懒猫微服的整体风格，确实是一个很不错的组合。
+这台算力舱的核心是基于 NVIDIA Jetson 平台，有原生的 CUDA 支持， 而且和 Apple Silicon 一样，有 64GB 的统一内存，对于AI模型推理来说，大内存就是真理，先不说跑的快慢，内存大小首先决定了能不能跑起来。
+实际体验 从我的 GitHub 的记录就能看出来，我现在的日常开发已经把重心放在了 TabbyML/tabby 和 TabbyML/pochi 上，这两个项目都是开源 AI 编程助手， 作为一个 AI 项目的开发者，拥有一个相对低功耗、独立的本地算力方便得多， 以前都是在我的 mac 上面跑，但是 mac 也是我的主力开发机，跑模型就会把负载拉起来，影响到我日常的开发，所以只能是在需要的时候打开，用完就关掉。 现在直接常驻几个本地 AI 模型，随时要用都能直接接入。
+我现在日常使用的是 Qwen3 30B-A3B 模型，在智商和推理速度上找到了一个不错的平衡点，速度大概在 30&#43; Token/s，输出的内容基本也够用。 日常的测试、日常浏览网页时总结，翻译这些任务，它都能很好地胜任， 当遇到需要更强推理能力的场景时，我会切换到 Qwen3 32B，虽然速度会慢一些，大概是 5 Token/s，但是在复杂推理上确实会更聪明一些，少很多幻觉。
+我知道效果肯定不如 ChatGPT，Gemini，但是胜在不花钱啊，虽然电费还是要算上就是了。 而且在一些涉及个人隐私的项目和数据整理工作，本地模型的优势就很明显了， 不用担心数据泄露，我自己平时的个人和家庭的信息记录，用 Beancount 记的账， 之前都不敢给在线的模型，现在就可以放心地聊了，用来生成报表，分析消费，生成 Beancount 账单都很方便。
+...</p>
+  </div>
+  <footer class="entry-footer"><span title='2025-09-04 23:09:38 +0800 CST'>September 4, 2025</span>&nbsp;·&nbsp;kWeiZh</footer>
+  <a class="entry-link" aria-label="post link to 懒猫算力舱体验：家用 AI 助手的开始" href="https://page.codespaper.com/2025/lzc-ai-pod/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
+    <h2 class="entry-hint-parent">收到第一次的周期开源赞助
     </h2>
   </header>
   <div class="entry-content">
@@ -175,7 +183,7 @@ Warp.dev 是一个 Rust 实现的现代化 Terminal，目前我也在尝试用�
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2>2020 年终总结，2021 新年展望
+    <h2 class="entry-hint-parent">2020 年终总结，2021 新年展望
     </h2>
   </header>
   <div class="entry-content">
@@ -188,7 +196,7 @@ Warp.dev 是一个 Rust 实现的现代化 Terminal，目前我也在尝试用�
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2>macOS GUI Emacs 使用 GPG 给 Git Commit 签名
+    <h2 class="entry-hint-parent">macOS GUI Emacs 使用 GPG 给 Git Commit 签名
     </h2>
   </header>
   <div class="entry-content">
@@ -201,7 +209,7 @@ Warp.dev 是一个 Rust 实现的现代化 Terminal，目前我也在尝试用�
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2>儿童疫苗攻略
+    <h2 class="entry-hint-parent">儿童疫苗攻略
     </h2>
   </header>
   <div class="entry-content">
@@ -213,7 +221,7 @@ Warp.dev 是一个 Rust 实现的现代化 Terminal，目前我也在尝试用�
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2>从 NextCloud 替换为 Seafile
+    <h2 class="entry-hint-parent">从 NextCloud 替换为 Seafile
     </h2>
   </header>
   <div class="entry-content">
@@ -226,7 +234,7 @@ Warp.dev 是一个 Rust 实现的现代化 Terminal，目前我也在尝试用�
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2>Golang 1.14 发布，抢占式调度优化
+    <h2 class="entry-hint-parent">Golang 1.14 发布，抢占式调度优化
     </h2>
   </header>
   <div class="entry-content">
@@ -240,7 +248,7 @@ Warp.dev 是一个 Rust 实现的现代化 Terminal，目前我也在尝试用�
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2>2019 年终总结，2020 新年展望
+    <h2 class="entry-hint-parent">2019 年终总结，2020 新年展望
     </h2>
   </header>
   <div class="entry-content">
@@ -254,18 +262,19 @@ Warp.dev 是一个 Rust 实现的现代化 Terminal，目前我也在尝试用�
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2>Kubernetes 服务名解析原理
+    <h2 class="entry-hint-parent">Kubernetes 服务名解析原理
     </h2>
   </header>
   <div class="entry-content">
-    <p>场景 在 Kubernetes 中，我们经常会有直接使用 Service 的名字访问对应 Service 地址的场景。
+    <p> 场景 在 Kubernetes 中，我们经常会有直接使用 Service 的名字访问对应 Service 地址的场景。
 举个栗子，我们建一个 Service，名字叫 demo-svc ，对应的 ClusterIP 为 10.0.171.239 ，端口为 80 。 那么，我们在访问同一个 Namespace 下的这个 Service 时，我们一般会通过一下几种方式之一访问：
 10.0.171.239:80 demo-svc:80 demo-svc.namespace-name.svc.cluster.local:80 注意：如果时要访问不同 Namespace 下，或者集群外部 Service，可以通过 ExternalName 类型的 Service 实现， 但是这是另一个话题，就不展开了。
 通过 IP 地址访问的情况自然是不需要解释，通过 Service 名字访问的方式也很自然能想到时通过 DNS 解析实现。
 但是， demo-svc 和 demo-svc.namespace-name.svc.cluster.local 之间的区别和关系是什么呢？
 原理解析 DNS 查看 Pod 内的 /etc/resolve.conf ，能看到一下内容：
 nameserver 10.0.0.10 search namespace-name.svc.cluster.local svc.cluster.local cluster.local options ndots:5 其中：
-10.0.0.10 时 CoreDNS 的 Service 的 IP 地址，我们的请求都会发送到 CoreDNS 解析。 search 时 Kubernetes 加上的，顾名思义，解析 DNS 的时候会 查找 后面对应的这几个后缀。 options ndots:5 这个有意思，当请求的域名里，显式出现少于 5 个 点 时，才补上 search 的后缀。 值得注意的时 options ndots:5 ，显式出现少于 5 个 点 是什么意思呢？...</p>
+10.0.0.10 时 CoreDNS 的 Service 的 IP 地址，我们的请求都会发送到 CoreDNS 解析。 search 时 Kubernetes 加上的，顾名思义，解析 DNS 的时候会 查找 后面对应的这几个后缀。 options ndots:5 这个有意思，当请求的域名里，显式出现少于 5 个 点 时，才补上 search 的后缀。 值得注意的时 options ndots:5 ，显式出现少于 5 个 点 是什么意思呢？
+...</p>
   </div>
   <footer class="entry-footer"><span title='2019-08-30 00:00:00 +0000 UTC'>August 30, 2019</span>&nbsp;·&nbsp;zwPapEr</footer>
   <a class="entry-link" aria-label="post link to Kubernetes 服务名解析原理" href="https://page.codespaper.com/2019/k8s-dns-resolve/"></a>
@@ -273,7 +282,7 @@ nameserver 10.0.0.10 search namespace-name.svc.cluster.local svc.cluster.local c
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2>用 Stack 管理多个 GHC 版本
+    <h2 class="entry-hint-parent">用 Stack 管理多个 GHC 版本
     </h2>
   </header>
   <div class="entry-content">
@@ -287,7 +296,7 @@ Haskell 作为函数式编程的代表性语言，感觉还是很值得学习，
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2>开始用 Beancount 实践复式记账（一）：初始化
+    <h2 class="entry-hint-parent">开始用 Beancount 实践复式记账（一）：初始化
     </h2>
   </header>
   <div class="entry-content">
@@ -300,7 +309,7 @@ Haskell 作为函数式编程的代表性语言，感觉还是很值得学习，
 
 <article class="post-entry"> 
   <header class="entry-header">
-    <h2>dnsmasq &#43; Cloudflare DoH 自建 DNS
+    <h2 class="entry-hint-parent">dnsmasq &#43; Cloudflare DoH 自建 DNS
     </h2>
   </header>
   <div class="entry-content">
@@ -309,20 +318,6 @@ Haskell 作为函数式编程的代表性语言，感觉还是很值得学习，
   </div>
   <footer class="entry-footer"><span title='2019-06-30 00:00:00 +0000 UTC'>June 30, 2019</span>&nbsp;·&nbsp;zwPapEr</footer>
   <a class="entry-link" aria-label="post link to dnsmasq &#43; Cloudflare DoH 自建 DNS" href="https://page.codespaper.com/2019/dnsmasq-cloudflare-doh/"></a>
-</article>
-
-<article class="post-entry"> 
-  <header class="entry-header">
-    <h2>从 Slurm &#43; Lustre 到 Kubeflow &#43; Ceph (0)，简介和容器中使用显卡
-    </h2>
-  </header>
-  <div class="entry-content">
-    <p>传统的高性能计算集群一般都习惯性地使用 Slurm &#43; Lustre 的方案作为任务调度和存储， 然而，随着容器的发展，互联网业务的部署已经越来越多地开始了容器化， 而 Kubernetes 也成为了容器编排的事实标准。
-而且，对比容器化的简洁， Slurm 和 Lustre 复杂的配置，让人头疼的运維压力， 也让作为互联网的最前沿之一的机器学习，也开始了容器化探索。
-...</p>
-  </div>
-  <footer class="entry-footer"><span title='2019-06-15 00:00:00 +0000 UTC'>June 15, 2019</span>&nbsp;·&nbsp;zhangwei</footer>
-  <a class="entry-link" aria-label="post link to 从 Slurm &#43; Lustre 到 Kubeflow &#43; Ceph (0)，简介和容器中使用显卡" href="https://page.codespaper.com/2019/slurm-lustre-to-kubeflow-ceph/"></a>
 </article>
 <footer class="page-footer">
   <nav class="pagination">
@@ -333,7 +328,8 @@ Haskell 作为函数式编程的代表性语言，感觉还是很值得学习，
     </main>
     
 <footer class="footer">
-    <span>&copy; 2023 <a href="https://page.codespaper.com/">kWeizh</a></span>
+        <span>&copy; 2025 <a href="https://page.codespaper.com/">kWeizh</a></span> · 
+
     <span>
         Powered by
         <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &

@@ -4,30 +4,27 @@
     <title>Emacs on kWeizh</title>
     <link>https://page.codespaper.com/tags/emacs/</link>
     <description>Recent content in Emacs on kWeizh</description>
-    <generator>Hugo -- gohugo.io</generator>
+    <generator>Hugo -- 0.148.2</generator>
     <language>zh-cn</language>
-    <lastBuildDate>Sat, 21 Nov 2020 00:00:00 +0000</lastBuildDate><atom:link href="https://page.codespaper.com/tags/emacs/index.xml" rel="self" type="application/rss+xml" />
+    <lastBuildDate>Fri, 04 Dec 2020 11:01:06 +0800</lastBuildDate>
+    <atom:link href="https://page.codespaper.com/tags/emacs/index.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>macOS GUI Emacs 使用 GPG 给 Git Commit 签名</title>
       <link>https://page.codespaper.com/2020/mac-emacs-gui-gpg-sign-commit/</link>
       <pubDate>Sat, 21 Nov 2020 00:00:00 +0000</pubDate>
-      
       <guid>https://page.codespaper.com/2020/mac-emacs-gui-gpg-sign-commit/</guid>
       <description>&lt;h2 id=&#34;简介&#34;&gt;简介&lt;/h2&gt;
 &lt;p&gt;使用 GPG 给 Commit 签名，网上已经有很多教程，但是在 Emacs 使用 &lt;a href=&#34;https://magit.vc/&#34;&gt;Magit&lt;/a&gt; 作为 Git 客户端时，
 还是碰到了几个问题。&lt;/p&gt;</description>
     </item>
-    
     <item>
       <title>使用 GPG 在 Emacs 中加密 Org Mode 笔记文件</title>
       <link>https://page.codespaper.com/2019/gpg-encrypt-org/</link>
       <pubDate>Sat, 09 Mar 2019 00:00:00 +0000</pubDate>
-      
       <guid>https://page.codespaper.com/2019/gpg-encrypt-org/</guid>
       <description>&lt;p&gt;Org Mode 作为主要 GTD 和笔记软件，需要使用网盘来同步信息，虽然 Dropbox 名声十分良好，
 但是有一些敏感信息，还是认为谁都不值得信任。&lt;/p&gt;
 &lt;p&gt;所以需要使用 GPG 加密后再传到 Dropbox，而 Emacs 中， &lt;code&gt;EasyPG Assistant&lt;/code&gt; 可以很方便地加解密。&lt;/p&gt;</description>
     </item>
-    
   </channel>
 </rss>

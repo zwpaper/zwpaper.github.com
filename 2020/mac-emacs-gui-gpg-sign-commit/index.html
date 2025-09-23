@@ -12,9 +12,7 @@
 还是碰到了几个问题。">
 <meta name="author" content="zwPapEr">
 <link rel="canonical" href="https://page.codespaper.com/2020/mac-emacs-gui-gpg-sign-commit/">
-<link crossorigin="anonymous" href="/assets/css/stylesheet.5cfc680b1eeaeef9efbced92d46c2a9e876b72ee14fba85846afc4cff9e6e6f8.css" integrity="sha256-XPxoCx7q7vnvvO2S1Gwqnodrcu4U&#43;6hYRq/Ez/nm5vg=" rel="preload stylesheet" as="style">
-<script defer crossorigin="anonymous" src="/assets/js/highlight.f413e19d0714851f6474e7ee9632408e58ac146fbdbe62747134bea2fa3415e0.js" integrity="sha256-9BPhnQcUhR9kdOfuljJAjlisFG&#43;9vmJ0cTS&#43;ovo0FeA="
-    onload="hljs.initHighlightingOnLoad();"></script>
+<link crossorigin="anonymous" href="/assets/css/stylesheet.8fe10233a706bc87f2e08b3cf97b8bd4c0a80f10675a143675d59212121037c0.css" integrity="sha256-j&#43;ECM6cGvIfy4Is8&#43;XuL1MCoDxBnWhQ2ddWSEhIQN8A=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://page.codespaper.com/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://page.codespaper.com/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://page.codespaper.com/favicon-32x32.png">
@@ -22,6 +20,7 @@
 <link rel="mask-icon" href="https://page.codespaper.com/safari-pinned-tab.svg">
 <meta name="theme-color" content="#2e2e33">
 <meta name="msapplication-TileColor" content="#2e2e33">
+<link rel="alternate" hreflang="en" href="https://page.codespaper.com/2020/mac-emacs-gui-gpg-sign-commit/">
 <noscript>
     <style>
         #theme-toggle,
@@ -39,7 +38,7 @@
                 --secondary: rgb(155, 156, 157);
                 --tertiary: rgb(65, 66, 68);
                 --content: rgb(196, 196, 197);
-                --hljs-bg: rgb(46, 46, 51);
+                --code-block-bg: rgb(46, 46, 51);
                 --code-bg: rgb(55, 56, 62);
                 --border: rgb(51, 51, 51);
             }
@@ -58,32 +57,21 @@
         }
 
     </style>
-</noscript>
-<script>
-var doNotTrack = false;
-if (!doNotTrack) {
-	(function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-	(i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-	m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-	})(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
-	ga('create', 'UA-135939181-1', 'auto');
-	
-	ga('send', 'pageview');
-}
-</script><meta property="og:title" content="macOS GUI Emacs 使用 GPG 给 Git Commit 签名" />
-<meta property="og:description" content="简介
-使用 GPG 给 Commit 签名，网上已经有很多教程，但是在 Emacs 使用 Magit 作为 Git 客户端时，
-还是碰到了几个问题。" />
-<meta property="og:type" content="article" />
-<meta property="og:url" content="https://page.codespaper.com/2020/mac-emacs-gui-gpg-sign-commit/" /><meta property="article:section" content="posts" />
-<meta property="article:published_time" content="2020-11-21T00:00:00+00:00" />
-<meta property="article:modified_time" content="2020-12-04T11:01:06+08:00" /><meta property="og:site_name" content="kWeiZh" />
-
-<meta name="twitter:card" content="summary"/>
-<meta name="twitter:title" content="macOS GUI Emacs 使用 GPG 给 Git Commit 签名"/>
+</noscript><meta property="og:url" content="https://page.codespaper.com/2020/mac-emacs-gui-gpg-sign-commit/">
+  <meta property="og:site_name" content="kWeizh">
+  <meta property="og:title" content="macOS GUI Emacs 使用 GPG 给 Git Commit 签名">
+  <meta property="og:description" content="简介 使用 GPG 给 Commit 签名，网上已经有很多教程，但是在 Emacs 使用 Magit 作为 Git 客户端时， 还是碰到了几个问题。">
+  <meta property="og:locale" content="zh-cn">
+  <meta property="og:type" content="article">
+    <meta property="article:section" content="posts">
+    <meta property="article:published_time" content="2020-11-21T00:00:00+00:00">
+    <meta property="article:modified_time" content="2020-12-04T11:01:06+08:00">
+    <meta property="article:tag" content="Emacs">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="macOS GUI Emacs 使用 GPG 给 Git Commit 签名">
 <meta name="twitter:description" content="简介
 使用 GPG 给 Commit 签名，网上已经有很多教程，但是在 Emacs 使用 Magit 作为 Git 客户端时，
-还是碰到了几个问题。"/>
+还是碰到了几个问题。">
 
 
 <script type="application/ld+json">
@@ -158,7 +146,7 @@ if (!doNotTrack) {
         <div class="logo">
             <a href="https://page.codespaper.com/" accesskey="h" title="kWeizh (Alt + H)">kWeizh</a>
             <div class="logo-switches">
-                <button id="theme-toggle" accesskey="t" title="(Alt + T)">
+                <button id="theme-toggle" accesskey="t" title="(Alt + T)" aria-label="Toggle theme">
                     <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
                         fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                         stroke-linejoin="round">
@@ -204,7 +192,7 @@ if (!doNotTrack) {
 <article class="post-single">
   <header class="post-header">
     
-    <h1 class="post-title">
+    <h1 class="post-title entry-hint-parent">
       macOS GUI Emacs 使用 GPG 给 Git Commit 签名
     </h1>
     <div class="post-meta"><span title='2020-11-21 00:00:00 +0000 UTC'>November 21, 2020</span>&nbsp;·&nbsp;zwPapEr
@@ -225,16 +213,14 @@ if (!doNotTrack) {
 <li>
 <p>修改 <code>~/.gnupg/gpg-agent.conf</code> 配置默认使用 <code>pinentry-mac</code> ，加上这行：</p>
 <blockquote>
-<p>pinentry-program /usr/local/bin/pinentry-mac</p>
-</blockquote>
+<p>pinentry-program /usr/local/bin/pinentry-mac</p></blockquote>
 </li>
 </ol>
 <h2 id="无论命令行-还是-emacs-都报错">无论命令行，还是 Emacs 都报错<a hidden class="anchor" aria-hidden="true" href="#无论命令行-还是-emacs-都报错">#</a></h2>
 <p>报错内容：</p>
 <blockquote>
 <p>error: gpg failed to sign the data
-fatal: failed to write commit object</p>
-</blockquote>
+fatal: failed to write commit object</p></blockquote>
 <p>解决方案，重启 gpg-agent：</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-shell" data-lang="shell"><span style="display:flex;"><span>killall gpg-agent <span style="color:#f92672">&amp;&amp;</span> gpg-agent --daemon --pinentry-program /usr/local/bin/pinentry-mac
 </span></span></code></pre></div><h2 id="magit-默认签名">Magit 默认签名<a hidden class="anchor" aria-hidden="true" href="#magit-默认签名">#</a></h2>
@@ -263,7 +249,8 @@ fatal: failed to write commit object</p>
     </main>
     
 <footer class="footer">
-    <span>&copy; 2023 <a href="https://page.codespaper.com/">kWeizh</a></span>
+        <span>&copy; 2025 <a href="https://page.codespaper.com/">kWeizh</a></span> · 
+
     <span>
         Powered by
         <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
