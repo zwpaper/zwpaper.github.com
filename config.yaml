@@ -1,0 +1,112 @@
+baseURL: https://blog.kweizh.com/
+title: kweizh
+theme: PaperMod
+enableEmoji: true
+enableRobotsTXT: true
+mainsections: ["posts", "papermod"]
+copyright: This work is licensed under a Creative Commons
+  Attribution-NonCommercial 4.0 International License.
+
+pagination:
+  pagerSize: 12
+services:
+  disqus:
+    shortname: codespaper
+  googleAnalytics:
+    id: G-P0JRX67EW3
+sitemap:
+  changefreq: monthly
+  filename: sitemap.xml
+  priority: 0.5
+Permalinks:
+  posts: /:year/:contentbasename/
+taxonomies:
+  tag: tags
+  category: categories
+menu:
+  main:
+    - name: Archive
+      url: /archives/
+      weight: 1
+    - name: Categories
+      url: /categories/
+      weight: 2
+    - name: Tags
+      url: /tags/
+      weight: 3
+    - name: About
+      url: https://kweizh.com
+params:
+  env: production
+  title: kweizh
+  since: 2012
+  author: Wei Zhang
+  avatar: /images/me/ironman.png
+  keywords:
+    - Blog
+    - Portfolio
+  subtitle: Stay Hungry. Stay Foolish.
+  description: ""
+  cdn_url: ""
+  home_mode: post
+  analytics:
+    google:
+        SiteVerificationTag: "insert-your-tag"
+  defaultTheme: auto
+  ShowShareButtons: true
+  ShowReadingTime: true
+  ShowToc: true
+  ShowCodeCopyButtons: true
+  ShowPostNavLinks: true
+  comments: true
+  license: Released under <a rel="license external nofollow noopener noreffer"
+    href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank">CC
+    BY-NC 4.0</a>
+  homeInfoParams:
+    Title: "Wei Zhang"
+    Content: >
+      Open Source Contributor, Work on creating an autonomous AI Coding Assistant.
+
+      - [**Pochi**: AI Autonomous Coding Assistant](https://github.com/TabbyML/pochi)
+
+      - [**Tabby**: Self Hosted AI Coding Assistant](https://github.com/TabbyML/tabby)
+
+      - [lsd: A Next Generation UNIX ls Alternative](https://github.com/lsd-rs/lsd)
+
+    imageUrl: /images/me/ironman.png
+    imageWidth: 120
+    imageHeight: 120
+    imageTitle: kweizh
+  socialIcons:
+    - name: GitHub
+      url: https://github.com/zwpaper
+    - name: Stackoverflow
+      url: https://stackoverflow.com/users/4242336
+    - name: Twitter
+      url: https://x.com/kweizh
+    - name: KoFi
+      title: Buy me a Ko-Fi :)
+      url: "https://ko-fi.com/kweizhs"
+    - name: Instagram
+      url: https://instagram.com/zw.paper
+    - name: Email
+      url: mailto:blog@kweizh.com
+  share:
+    Weibo: true
+    Reddit: true
+    Twitter: true
+    Facebook: true
+  publisher:
+    name: kweizh
+    logo:
+      url: ironman.png
+      width: 127
+      height: 40
+  logo:
+    url: ironman.png
+    width: 127
+    height: 40
+  image:
+    url: cover.png
+    width: 800
+    height: 600
